@@ -1,3 +1,10 @@
+<!--
+Producer Pal
+Copyright (C) 2026 Taylor Haun
+AI assistance: Claude (Anthropic), Codex (OpenAI)
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 # Evals
 
 Two CLI tools for testing LLM behavior with Producer Pal's MCP tools:
@@ -34,15 +41,19 @@ scripts/eval [options]
 Models use `provider/model` format, or just the model name if the provider can
 be inferred from the prefix:
 
-| Format                          | Provider   |
-| ------------------------------- | ---------- |
-| `gemini-3-flash-preview`        | google     |
-| `claude-sonnet-4-5`             | anthropic  |
-| `gpt-5-nano`                    | openai     |
-| `google/gemini-3-flash-preview` | google     |
-| `anthropic/claude-sonnet-4-5`   | anthropic  |
-| `openrouter/some-model`         | openrouter |
-| `local/model-name`              | local      |
+| Format                          | Provider    |
+| ------------------------------- | ----------- |
+| `gemini-3-flash-preview`        | google      |
+| `claude-sonnet-4-5`             | anthropic   |
+| `gpt-5-nano`                    | openai      |
+| `google/gemini-3-flash-preview` | google      |
+| `anthropic/claude-sonnet-4-5`   | anthropic   |
+| `claude-code/sonnet`            | claude-code |
+| `codex-code/sol`                | codex-code  |
+| `codex-code/terra`              | codex-code  |
+| `codex-code/luna`               | codex-code  |
+| `openrouter/some-model`         | openrouter  |
+| `local/model-name`              | local       |
 
 ### Examples
 
@@ -52,6 +63,10 @@ scripts/eval -a -m gemini-3-flash-preview
 
 # Compare two models on one scenario
 scripts/eval -t connect-to-ableton -m gemini-3-flash-preview -m claude-sonnet-4-5
+
+# Compare Codex subscription models (requires the Codex CLI login)
+scripts/eval -t connect-to-ableton \
+  -m codex-code/sol -m codex-code/terra -m codex-code/luna
 
 # Skip Live Set reopening (reuse current MCP connection)
 scripts/eval -t connect-to-ableton -s
@@ -101,15 +116,35 @@ List available scenarios:
 scripts/eval -l
 ```
 
-Current scenarios:
+Core scenarios (the original 21):
 
-| ID                          | Description                                 | Turns |
-| --------------------------- | ------------------------------------------- | ----- |
-| `connect-to-ableton`        | Connect and retrieve Producer Pal skills    | 1     |
-| `create-and-edit-clip`      | Create drum clip, add notes, quantize       | 4     |
-| `track-and-device-workflow` | Create track, add device, update properties | 4     |
-| `memory-workflow`           | Write and read project memory               | 3     |
-| `duplicate`                 | Duplicate a track                           | 2     |
+| ID                             | Description                                   | Turns |
+| ------------------------------ | --------------------------------------------- | ----- |
+| `connect-to-ableton`           | Connect and retrieve Producer Pal skills      | 1     |
+| `create-and-edit-clip`         | Create drum clip, add notes, quantize         | 4     |
+| `track-and-device-workflow`    | Create track, add device, update properties   | 4     |
+| `memory-workflow`              | Write and read project memory                 | 3     |
+| `duplicate`                    | Duplicate a track                             | 2     |
+| `playback-control`             | Start and stop playback                       | 3     |
+| `set-tempo-and-time-signature` | Set tempo and time signature                  | 3     |
+| `read-and-analyze-set`         | Read and summarize the Live Set               | 3     |
+| `analyze-clip-content`         | Create a clip then read back its notes        | 3     |
+| `inspect-track-devices`        | Inspect the devices on a track                | 2     |
+| `create-multiple-tracks`       | Create several new MIDI tracks                | 2     |
+| `rename-and-color-track`       | Rename and recolor a track                    | 2     |
+| `delete-track`                 | Delete a track                                | 2     |
+| `scene-management`             | Create and rename scenes                      | 3     |
+| `fire-scene`                   | Launch a scene                                | 2     |
+| `add-and-configure-device`     | Add a device and adjust a parameter           | 3     |
+| `load-instrument`              | Create a track and load an instrument         | 2     |
+| `midi-melody`                  | Generate a 4-bar melody in A minor            | 2     |
+| `midi-chord-progression`       | Generate a chord progression in A minor       | 2     |
+| `midi-bassline`                | Generate a 2-bar bassline in A minor          | 2     |
+| `arrangement-workflow`         | Create, duplicate, and play arrangement clips | 4     |
+
+The expanded suite contains 50 registered scenarios: meta (2), transport (3),
+reading (3), tracks (9), scenes (5), devices (8), MIDI (10), selection (3), and
+workflows (7). Treat `scripts/eval -l` as the authoritative inventory.
 
 ### Scoring
 

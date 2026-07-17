@@ -1,6 +1,6 @@
 // Producer Pal
 // Copyright (C) 2026 Adam Murray
-// AI assistance: Claude (Anthropic)
+// AI assistance: Claude (Anthropic), Codex (OpenAI)
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
@@ -12,6 +12,14 @@ import { type ModelMessage, stepCountIs, streamText } from "ai";
 import { createAiSdkMcpTools } from "#evals/chat/ai-sdk-mcp.ts";
 import { createProviderModel } from "#evals/chat/ai-sdk-provider.ts";
 import { processCliStream } from "#evals/chat/ai-sdk-stream.ts";
+import {
+  CLAUDE_CODE_DEFAULT_MODEL,
+  createClaudeCliSession,
+} from "#evals/chat/claude-cli-session.ts";
+import {
+  CODEX_CODE_DEFAULT_MODEL,
+  createCodexCliSession,
+} from "#evals/chat/codex/codex-cli-session.ts";
 import {
   ANTHROPIC_CONFIG,
   GEMINI_CONFIG,
@@ -34,6 +42,10 @@ export function getDefaultModel(provider: EvalProvider): string {
   switch (provider) {
     case "anthropic":
       return ANTHROPIC_CONFIG.defaultModel;
+    case "claude-code":
+      return CLAUDE_CODE_DEFAULT_MODEL;
+    case "codex-code":
+      return CODEX_CODE_DEFAULT_MODEL;
     case "google":
       return GEMINI_CONFIG.defaultModel;
     case "openai":
@@ -80,6 +92,26 @@ interface EvalSessionOptions {
 export async function createEvalSession(
   options: EvalSessionOptions,
 ): Promise<EvalSession> {
+  // claude-code runs the whole agentic turn through `claude --print` on the Claude
+  // Max subscription (no API key), with Producer Pal wired in as an MCP server.
+  if (options.provider === "claude-code") {
+    return await createClaudeCliSession({
+      ...(options.model != null ? { model: options.model } : {}),
+      ...(options.instructions != null
+        ? { instructions: options.instructions }
+        : {}),
+    });
+  }
+
+  if (options.provider === "codex-code") {
+    return await createCodexCliSession({
+      ...(options.model != null ? { model: options.model } : {}),
+      ...(options.instructions != null
+        ? { instructions: options.instructions }
+        : {}),
+    });
+  }
+
   const model = createProviderModel(
     options.provider,
     options.model ?? getDefaultModel(options.provider),
